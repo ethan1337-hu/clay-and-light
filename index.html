@@ -10,10 +10,25 @@
 <article class="card"><span class="eyebrow">120 минут · с нуля</span><h3>Тарелка на каждый день</h3><p>Сделайте тарелку и нанесите свой узор.</p><b>2 900 ₽</b><button type="button" class="cta pick" data-type="plate">Выбрать тарелку</button></article>
 <article class="card"><span class="eyebrow">150 минут · с нуля</span><h3>Ваза с характером</h3><p>Соберите форму из жгутов и отпечатков.</p><b>3 600 ₽</b><button type="button" class="cta pick" data-type="vase">Выбрать вазу</button></article>
 </div></div></section>
-<section class="form-sec" id="registration"><div class="shell form-grid"><div><h2>Запись на занятие</h2><p>Это учебный сайт вымышленной мастерской. Форма показывает, как выглядит запись, и не отправляет данные.</p></div><form><label>Занятие<select id="type" required><option value="" selected disabled>Выберите мастер-класс</option><option value="cup">Первая чашка</option><option value="plate">Тарелка на каждый день</option><option value="vase">Ваза с характером</option></select></label><label>Имя<input id="name" required minlength="2" maxlength="60" placeholder="Например, Анна" autocomplete="off"></label><label>Email<input id="email" placeholder="demo@example.com" type="email" required autocomplete="off"></label><span class="help">Для проверки введите вымышленные данные.</span><button class="cta" type="submit">Проверить форму</button><div class="status" id="status" role="status" hidden></div></form></div></section>
+<section class="form-sec" id="registration"><div class="shell form-grid"><div><h2>Подберите занятие</h2><p>Выберите мастер-класс и число участников. Сайт рассчитает стоимость и покажет, что увидит клиент перед записью.</p><p class="help">Живая демонстрация для вымышленной мастерской. Без ввода личных данных, брони и платежей.</p></div><form><label>Занятие<select id="type" required><option value="" selected disabled>Выберите мастер-класс</option><option value="cup">Первая чашка</option><option value="plate">Тарелка на каждый день</option><option value="vase">Ваза с характером</option></select></label><label>Участники<input id="guests" type="number" inputmode="numeric" min="1" max="6" step="1" required value="1"></label><p class="status" id="estimate" aria-live="polite">Выберите занятие, чтобы увидеть стоимость.</p><button class="cta" type="submit">Сформировать демо-заявку</button><div class="status" id="status" role="status" hidden></div></form></div></section>
 </main><footer><div class="shell">Глина и свет · демонстрационный проект · иллюстрация SVG</div></footer>
 <script>
-const select=document.getElementById('type'), status=document.getElementById('status');
-document.querySelectorAll('.pick').forEach(button=>button.onclick=()=>{select.value=button.dataset.type;status.hidden=true;document.getElementById('registration').scrollIntoView();document.getElementById('name').focus({preventScroll:true});});
-document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();status.hidden=false;status.textContent='Демо-заявка сформирована: '+select.selectedOptions[0].text+'. Данные никуда не отправлены.';});
+const select=document.getElementById('type'), guests=document.getElementById('guests'), status=document.getElementById('status'), estimate=document.getElementById('estimate');
+const offers=new Map([['cup',['Первая чашка',90,2400]],['plate',['Тарелка на каждый день',120,2900]],['vase',['Ваза с характером',150,3600]]]);
+const money=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0});
+function quote(){
+  const offer=offers.get(select.value);
+  const n=Number(guests.value);
+  if(!offer||guests.value===''||!Number.isInteger(n)||n<1||n>6)return null;
+  const [title,minutes,price]=offer;
+  return title+' · '+minutes+' мин · Участников: '+n+' · Итого: '+money.format(n*price);
+}
+function refresh(){
+  status.hidden=true;status.textContent='';
+  estimate.textContent=quote()||(offers.has(select.value)?'Укажите от 1 до 6 участников.':'Выберите занятие, чтобы увидеть стоимость.');
+}
+select.addEventListener('change',refresh);
+guests.addEventListener('input',refresh);
+document.querySelectorAll('.pick').forEach(button=>button.onclick=()=>{select.value=button.dataset.type;refresh();document.getElementById('registration').scrollIntoView();guests.focus({preventScroll:true});});
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const result=quote();if(!result){refresh();return;}status.textContent='Демо-заявка: '+result+'. Бронь не создана, данные не отправлены.';status.hidden=false;});
 </script></body></html>
